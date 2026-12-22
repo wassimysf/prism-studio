@@ -1,5 +1,5 @@
 # check=skip=SecretsUsedInArgOrEnv
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /build
 COPY requirements.lock .
 RUN python -m venv /venv \
@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir "hatchling>=1.27" \
  && /venv/bin/pip check \
  && rm -rf /venv/bin/pip* /venv/lib/python*/site-packages/pip /venv/lib/python*/site-packages/pip-*
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 LABEL org.opencontainers.image.title="PRISM Studio" \
       org.opencontainers.image.description="Audit claims against the records that are supposed to support them."
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin prism \
