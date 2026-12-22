@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Tools
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local data and secrets: never commit these
+data/
+*.db
+*.db-shm
+*.db-wal
+secret.key
+.env
+.env.*
+!.env.example
+deploy/kubernetes/secret.yaml
+
+# Editors and systems
+.DS_Store
+.idea/
+.vscode/

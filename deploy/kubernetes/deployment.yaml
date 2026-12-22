@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prism-studio
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: prism-studio }
+  template:
+    metadata:
+      labels: { app: prism-studio }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: prism-studio }
+      containers:
+        - name: app
+          image: prism-studio
+          ports: [{ name: http, containerPort: 8765 }]
+          envFrom:
+            - configMapRef: { name: prism-studio }
+            - secretRef: { name: prism-studio }
+          # Replicas may start together: migrations take a database lock and run once.
+          startupProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 2Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: scratch, mountPath: /tmp }
+            - { name: data, mountPath: /data }
+      volumes:
+        - { name: scratch, emptyDir: {} }
+        - { name: data, emptyDir: {} }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: prism-studio
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: prism-studio }

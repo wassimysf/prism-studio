@@ -1,0 +1,20 @@
+name: Problem
+description: Something does not work, or an audit gives a wrong result
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a wrong result, describe the records (columns and a few made-up rows). Do not paste real or personal data.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown at the bottom of every audit, or run "prism-studio --version".
+    validations: { required: true }
+  - type: input
+    id: request
+    attributes:
+      label: Request ID
+      description: From the error message, if there was one.

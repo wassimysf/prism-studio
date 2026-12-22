@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prism-studio
+data:
+  PRISM_PUBLIC_URL: https://prism.example.org
+  # Addresses of your ingress controller, so the activity log shows real client addresses.
+  PRISM_FORWARDED_ALLOW_IPS: 10.0.0.0/8

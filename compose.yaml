@@ -1,0 +1,62 @@
+# PRISM Studio with PostgreSQL and automatic HTTPS.
+# Copy .env.example to .env, fill it in, then: docker compose up -d --build
+name: prism-studio
+
+services:
+  app:
+    build: .
+    image: prism-studio:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PRISM_PUBLIC_URL: https://${PRISM_DOMAIN:?Set PRISM_DOMAIN in .env}
+      PRISM_SECRET_KEY: ${PRISM_SECRET_KEY:?Set PRISM_SECRET_KEY in .env}
+      PRISM_DATABASE_URL: postgresql://prism:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/prism
+      # Only Caddy can reach this container, and it replaces any forwarded address a visitor sends.
+      PRISM_FORWARDED_ALLOW_IPS: "*"
+    read_only: true
+    tmpfs: [/tmp, /data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [web, storage]
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: prism
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: prism
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prism"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [storage]
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      PRISM_DOMAIN: ${PRISM_DOMAIN}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    networks: [web]
+
+networks:
+  web:
+  storage:
+    internal: true
+
+volumes:
+  database:
+  certificates:

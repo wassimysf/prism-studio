@@ -1,0 +1,110 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prism-studio"
+version = "6.0.0"
+description = "Audit research and model claims against the records that are supposed to support them."
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Framework :: FastAPI",
+  "Private :: Do Not Upload",
+]
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.34,<1",
+  "httptools>=0.6",
+  "uvloop>=0.21; sys_platform != 'win32'",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "python-multipart>=0.0.20,<1",
+  "sqlalchemy>=2.0.36,<3",
+  "alembic>=1.14,<2",
+  "httpx>=0.28,<1",
+  "httpcore>=1.0.7,<2",
+  "certifi>=2024.8.30",
+  "jsonschema>=4.23,<5",
+  "cryptography>=44",
+  "pypdf>=5.1,<8",
+  "reportlab>=4.2,<6",
+  "arabic-reshaper>=3.0,<4",
+  "python-bidi>=0.6,<1",
+  "prometheus-client>=0.21,<1",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+
+[dependency-groups]
+dev = [
+  "httpx2>=2",  # used by the test client
+  "mypy>=1.14",
+  "numpy>=1.26",
+  "pip-audit>=2.7",
+  "playwright>=1.49",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.9",
+  "scikit-learn>=1.6",
+  "types-jsonschema",
+]
+
+[project.scripts]
+prism-studio = "prism_studio.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prism_studio"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "CHANGELOG.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["e2e: drives the web interface in a real browser (needs Playwright and Chromium)"]
+filterwarnings = ["error::DeprecationWarning:prism_studio"]
+
+[tool.coverage.run]
+source = ["prism_studio"]
+branch = true
+concurrency = ["thread"]
+
+[tool.coverage.report]
+fail_under = 85
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["src/prism_studio/db/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "C4", "SIM", "RUF", "PT", "DTZ", "T20"]
+ignore = ["RUF001", "RUF012", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "T20", "PT011"]
+"evaluation/**" = ["S", "T20"]
+"src/prism_studio/cli.py" = ["T20"]
+"src/prism_studio/api/**" = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["prism_studio"]
+mypy_path = "src"
+strict_optional = true
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = ["arabic_reshaper.*", "bidi.*", "jsonschema.*", "reportlab.*"]
+ignore_missing_imports = true

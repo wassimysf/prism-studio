@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: prism-studio
+  annotations:
+    # For ingress-nginx. Keep this a little above PRISM_MAX_UPLOAD_MB.
+    nginx.ingress.kubernetes.io/proxy-body-size: 30m
+spec:
+  rules:
+    - host: prism.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: prism-studio, port: { name: http } } }
+  tls:
+    - hosts: [prism.example.org]
+      secretName: prism-studio-tls
