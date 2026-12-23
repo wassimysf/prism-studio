@@ -20,7 +20,7 @@ services:
       # Only Caddy can reach this container, and it replaces any forwarded address a visitor sends.
       PRISM_FORWARDED_ALLOW_IPS: "*"
     read_only: true
-    tmpfs: [/tmp, /data]
+    tmpfs: [/tmp, "/data:uid=10001,gid=10001,mode=700"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     networks: [web, storage]

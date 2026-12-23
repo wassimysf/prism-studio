@@ -82,7 +82,7 @@ jobs:
       - run: docker build -t prism-studio:ci .
       - name: Start it the way production does
         run: |
-          docker run -d --name app -p 8765:8765 --read-only --tmpfs /tmp --tmpfs /data --cap-drop ALL \
+          docker run -d --name app -p 8765:8765 --read-only --tmpfs /tmp --tmpfs /data:uid=10001,gid=10001,mode=700 --cap-drop ALL \
             -e PRISM_SECRET_KEY="$(docker run --rm prism-studio:ci generate-key)" \
             -e PRISM_PUBLIC_URL=http://localhost:8765 prism-studio:ci
           for _ in $(seq 30); do curl -fsS http://localhost:8765/readyz && exit 0; sleep 1; done
